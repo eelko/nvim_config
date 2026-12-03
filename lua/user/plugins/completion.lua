@@ -1,70 +1,69 @@
--- [[ Completion: nvim-cmp + LuaSnip ]]
--- See `:help cmp` and `:help ins-completion`.
--- Set up the first time insert mode is entered, to keep it out of startup time.
+-- [[ Completion: built in, no plugins ]]
+-- Language-server completion comes from vim.lsp.completion (switched on per
+-- buffer in lsp.lua) and its snippets expand with vim.snippet. Without a
+-- language server: <C-Space> or <C-n> completes words from open buffers and
+-- <C-x><C-f> completes file paths. See `:help lsp-completion` and `:help ins-completion`.
 
-local function setup()
-  local cmp = require 'cmp'
-  local luasnip = require 'luasnip'
-  luasnip.config.setup {}
+-- menuone: show the menu for a single match too; noselect: <CR> stays a newline;
+-- popup: documentation next to the menu; fuzzy: match letters in order, not only prefixes
+vim.opt.completeopt = { 'menuone', 'noselect', 'popup', 'fuzzy' }
 
-  -- Snippet collection (friendly-snippets)
-  require('luasnip.loaders.from_vscode').lazy_load()
-
-  cmp.setup {
-    window = { -- rounded borders around the completion and documentation windows
-      completion = cmp.config.window.bordered(),
-      documentation = cmp.config.window.bordered(),
-    },
-    snippet = {
-      expand = function(args)
-        luasnip.lsp_expand(args.body)
-      end,
-    },
-    completion = { completeopt = 'menu,menuone,noinsert' },
-    mapping = cmp.mapping.preset.insert {
-      -- Select next / previous item
-      ['<C-n>'] = cmp.mapping.select_next_item(),
-      ['<C-j>'] = cmp.mapping.select_next_item(),
-      ['<C-p>'] = cmp.mapping.select_prev_item(),
-      ['<C-k>'] = cmp.mapping.select_prev_item(),
-      ['<Tab>'] = cmp.mapping.select_next_item(),
-      ['<S-Tab>'] = cmp.mapping.select_prev_item(),
-
-      -- Scroll the documentation window
-      ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-      ['<C-f>'] = cmp.mapping.scroll_docs(4),
-
-      -- Accept the completion (auto-imports / expands snippets when the server supports it)
-      ['<C-y>'] = cmp.mapping.confirm { select = true },
-      ['<C-CR>'] = cmp.mapping.confirm { select = true },
-
-      -- Open the completion menu manually
-      ['<C-Space>'] = cmp.mapping.complete {},
-
-      -- Jump forward / backward between snippet placeholders
-      ['<C-l>'] = cmp.mapping(function()
-        if luasnip.expand_or_locally_jumpable() then
-          luasnip.expand_or_jump()
-        end
-      end, { 'i', 's' }),
-      ['<C-h>'] = cmp.mapping(function()
-        if luasnip.locally_jumpable(-1) then
-          luasnip.jump(-1)
-        end
-      end, { 'i', 's' }),
-    },
-    sources = {
-      { name = 'lazydev', group_index = 0 }, -- Neovim Lua API completions (Lua files only)
-      { name = 'nvim_lsp' },
-      { name = 'luasnip' },
-      { name = 'buffer' },
-      { name = 'path' },
-    },
-  }
+local function pum_visible()
+  return vim.fn.pumvisible() == 1
 end
 
-vim.api.nvim_create_autocmd('InsertEnter', {
-  group = vim.api.nvim_create_augroup('user-completion', { clear = true }),
-  once = true,
-  callback = setup,
-})
+-- Select next / previous item
+vim.keymap.set('i', '<C-j>', function()
+  return pum_visible() and '<C-n>' or '<C-j>'
+end, { expr = true, desc = 'Next completion item' })
+vim.keymap.set('i', '<C-k>', function()
+  return pum_visible() and '<C-p>' or '<C-k>'
+end, { expr = true, desc = 'Previous completion item' })
+
+-- <Tab>/<S-Tab> select items when the menu is open, otherwise jump between
+-- snippet placeholders (what Neovim's default <Tab> mapping does)
+vim.keymap.set({ 'i', 's' }, '<Tab>', function()
+  if pum_visible() then
+    return '<C-n>'
+  elseif vim.snippet.active { direction = 1 } then
+    return '<Cmd>lua vim.snippet.jump(1)<CR>'
+  end
+  return '<Tab>'
+end, { expr = true, desc = 'Next completion item / snippet placeholder' })
+vim.keymap.set({ 'i', 's' }, '<S-Tab>', function()
+  if pum_visible() then
+    return '<C-p>'
+  elseif vim.snippet.active { direction = -1 } then
+    return '<Cmd>lua vim.snippet.jump(-1)<CR>'
+  end
+  return '<S-Tab>'
+end, { expr = true, desc = 'Previous completion item / snippet placeholder' })
+
+-- Accept the completion; takes the first item when none is selected yet
+local function accept(fallback)
+  return function()
+    if not pum_visible() then
+      return fallback
+    end
+    return vim.fn.complete_info({ 'selected' }).selected == -1 and '<C-n><C-y>' or '<C-y>'
+  end
+end
+vim.keymap.set('i', '<C-y>', accept '<C-y>', { expr = true, desc = 'Accept completion' })
+vim.keymap.set('i', '<C-CR>', accept '<C-CR>', { expr = true, desc = 'Accept completion' })
+
+-- Open the completion menu manually
+vim.keymap.set('i', '<C-Space>', function()
+  if #vim.lsp.get_clients { bufnr = 0, method = 'textDocument/completion' } > 0 then
+    vim.lsp.completion.get()
+  else
+    vim.api.nvim_feedkeys(vim.keycode '<C-x><C-n>', 'n', false)
+  end
+end, { desc = 'Open completion menu' })
+
+-- Jump forward / backward between snippet placeholders
+vim.keymap.set({ 'i', 's' }, '<C-l>', function()
+  return vim.snippet.active { direction = 1 } and '<Cmd>lua vim.snippet.jump(1)<CR>' or '<C-l>'
+end, { expr = true, desc = 'Next snippet placeholder' })
+vim.keymap.set({ 'i', 's' }, '<C-h>', function()
+  return vim.snippet.active { direction = -1 } and '<Cmd>lua vim.snippet.jump(-1)<CR>' or '<C-h>'
+end, { expr = true, desc = 'Previous snippet placeholder' })

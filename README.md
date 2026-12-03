@@ -11,11 +11,11 @@ Language servers and formatters come from your OS package manager, not Mason.
 |---|---|
 | Neovim **0.12** or newer | `vim.pack`, nvim-treesitter (`main` branch) and the built-in LSP setup need it |
 | `git`, `curl`, `tar` | `vim.pack` clones plugins with git; nvim-treesitter downloads parsers |
-| `gcc` (or another C compiler), `make` | compiling treesitter parsers, telescope-fzf-native and LuaSnip's regex support |
+| `gcc` (or another C compiler), `make` | compiling treesitter parsers and telescope-fzf-native |
 | `tree-sitter` CLI **0.26.1** or newer | nvim-treesitter compiles parsers with it (install it from a package or release binary, not npm) |
 | `ripgrep` | Telescope live grep |
 | `wl-clipboard` (Wayland) or `xclip` (X11) | system clipboard (`clipboard=unnamedplus`) |
-| A [Nerd Font](https://www.nerdfonts.com/) | icons (`vim.g.have_nerd_font = true`) |
+| A [Nerd Font](https://www.nerdfonts.com/) | icons (mini.icons) |
 
 These language tools are optional. Each language server is only started if its program is installed:
 
@@ -23,13 +23,13 @@ These language tools are optional. Each language server is only started if its p
 |---|---|---|
 | C / C++ | `clangd` | `clang-format` (uses the project's `.clang-format`, otherwise 4-space indents) |
 | Lua | `lua-language-server` | lua-language-server |
-| Nix | `nil` | `nixpkgs-fmt` |
+| Nix | `nil` | `nixfmt` |
 | TOML | `taplo` | taplo |
 | YAML | `yaml-language-server` | yaml-language-server |
 | Python | `pyright` + `ruff` | ruff |
 | Bash | `bash-language-server` (+ `shellcheck` for diagnostics) | `shfmt` |
 | Rust | `rust-analyzer` | `rustfmt` |
-| Markdown | – (rendered in the editor by render-markdown; lint: `markdownlint`, if installed) | – |
+| Markdown | – (rendered in the editor by render-markdown) | – |
 
 ## Installation
 
@@ -44,7 +44,7 @@ rustup default stable
 rustup component add rust-analyzer rustfmt
 ```
 
-`clang` provides both `clangd` and `clang-format`. The Nix tools (`nil`, `nixpkgs-fmt`) are only in the AUR, so you only need them if you edit Nix files.
+`clang` provides both `clangd` and `clang-format`. The Nix tools (`nil`, `nixfmt`) are only in the AUR, so you only need them if you edit Nix files.
 
 ### Ubuntu (26.04 LTS)
 
@@ -107,7 +107,7 @@ home.packages = with pkgs; [
   clang-tools           # clangd language server and clang-format formatter
   lua-language-server   # Lua language server (lua_ls), also formats Lua
   nil                   # Nix language server
-  nixpkgs-fmt           # Nix formatter
+  nixfmt                # Nix formatter
   taplo                 # TOML language server and formatter
   yaml-language-server  # YAML language server (yamlls), also formats YAML
   pyright               # Python language server: types, completion, navigation
@@ -144,22 +144,21 @@ Use `:checkhealth` to find anything that's missing.
 init.lua                  -- entry point: loads the core modules and the plugins
 nvim-pack-lock.json       -- plugin versions, written by vim.pack (tracked in git)
 lua/user/core/
-  globals.lua             -- leader key, nerd-font flag, WSL clipboard
+  globals.lua             -- leader key, WSL clipboard
   options.lua             -- editor options
   keymaps.lua             -- general key mappings
   autocmds.lua            -- autocommands (restore cursor, highlight on yank)
 lua/user/plugins/
   init.lua                -- the plugin list (vim.pack.add), build hooks, :Pack* commands
   colorscheme.lua         -- tokyonight (default), catppuccin, github, iceberg
-  ui.lua                  -- which-key, lualine, bufferline, indent guides, todo-comments, fidget
-  editor.lua              -- oil, flash, smooth scrolling, maximizer, sessions, tmux navigation
+  ui.lua                  -- icons, which-key, lualine, bufferline, indent guides, fidget
+  editor.lua              -- oil, flash, smooth scrolling, split zoom, sessions, tmux navigation
   telescope.lua           -- fuzzy finder and its keymaps
-  treesitter.lua          -- parsers, highlighting, indentation, text objects
-  completion.lua          -- nvim-cmp + LuaSnip
+  treesitter.lua          -- parsers, highlighting (incl. TODO/FIXME in comments), indentation, text objects
+  completion.lua          -- built-in completion and snippets (no plugins), keymaps
   lua-ls.lua              -- lazydev (Neovim Lua API for lua_ls)
   lsp.lua                 -- language servers and LSP keymaps
   formatter.lua           -- conform.nvim (formatting on demand only)
-  lint.lua                -- nvim-lint (only runs linters that are installed)
   git.lua                 -- gitsigns, diffview, lazygit
   markdown.lua            -- render-markdown
 ```
@@ -168,7 +167,7 @@ lua/user/plugins/
 
 Plugins are installed by `vim.pack` into `~/.local/share/nvim/site/pack/core/opt/`.
 There is no lazy-loading, so most plugins load at startup. The slower ones are set up on first use:
-Telescope (first picker), nvim-cmp (first time you enter insert mode) and catppuccin (when you switch to it).
+Telescope is set up the first time you open a picker.
 
 | Command | Key | What it does |
 |---|---|---|
@@ -212,13 +211,24 @@ Leader is `<Space>`. Press `<leader>` and wait to see which-key's overview. `<le
 | `af` `if` `ac` `ic` `aa` `ia` `ai` `ii` `al` `il` `a/` | treesitter text objects: function, class, parameter, if, loop, comment |
 | `an` / `in` (visual) | grow / shrink selection to the surrounding syntax node (built-in) |
 
+### Completion
+Built into Neovim: language-server completion pops up while you type, snippets from the
+server expand with `vim.snippet`. Without a language server, use `<C-Space>`/`<C-n>` (words
+from open buffers) or `<C-x><C-f>` (file paths).
+
+| Key (insert mode) | Action |
+|---|---|
+| `<C-j>` / `<C-k>`, `<Tab>` / `<S-Tab>` | next / previous item (`<Tab>` jumps through snippet placeholders when no menu is open) |
+| `<C-y>` / `<C-CR>` | accept (the first item if none is selected) |
+| `<C-Space>` | open the menu |
+| `<C-l>` / `<C-h>` | next / previous snippet placeholder |
+
 ### Code navigation and LSP
 | Key | Action |
 |---|---|
-| `gd` / `grr` / `gI` | definition / references / implementations (Telescope) |
+| `gd` / `grr` / `gri` | definition / references / implementations (Telescope) |
 | `gD` / `K` | declaration / hover |
-| `grn` or `<leader>lr` | rename |
-| `gra` or `<leader>la` | code action |
+| `grn` / `gra` | rename / code action (built-in) |
 | `<leader>lf` | format buffer or selection |
 | `<leader>ls` / `<leader>lS` / `<leader>lD` | document symbols / workspace symbols / type definition |
 | `gs` | switch between C/C++ source and header (clangd) |
@@ -246,7 +256,7 @@ Leader is `<Space>`. Press `<leader>` and wait to see which-key's overview. `<le
 | `\|` / `\` | split vertically / horizontally |
 | `<C-h/j/k/l>` | move between splits (and tmux panes) |
 | `<C-arrows>` | resize split |
-| `<leader>wm` / `<leader>we` / `<leader>wc` | maximize toggle / equalize / close window |
+| `<leader>wm` / `<leader>we` / `<leader>wc` | maximize / restore split, equalize, close window |
 | `<leader>wr` / `<leader>wl` / `<leader>wd` | restore session / restore last session / stop saving session |
 | `[[` / `]]` | smooth scroll up / down |
 

@@ -3,7 +3,6 @@
 
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
-vim.g.have_nerd_font = true
 
 -- If we are in Windows Subsystem for Linux, we want correct
 -- clipboard functionality

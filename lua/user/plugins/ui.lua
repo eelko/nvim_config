@@ -1,5 +1,10 @@
 -- [[ UI ]]
 
+-- Icons for every plugin; the mock makes plugins that ask for
+-- nvim-web-devicons (telescope, bufferline, lualine) use mini.icons too
+require('mini.icons').setup {}
+require('mini.icons').mock_nvim_web_devicons()
+
 -- which-key: shows pending keybinds and names the <leader> groups
 require('which-key').setup {
   spec = {
@@ -56,9 +61,6 @@ require('bufferline').setup {
 
 -- Indentation guides
 require('ibl').setup {}
-
--- Highlight TODO/FIXME/NOTE comments
-require('todo-comments').setup { signs = false }
 
 -- LSP progress messages
 require('fidget').setup {}

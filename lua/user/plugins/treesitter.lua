@@ -2,9 +2,10 @@
 -- nvim-treesitter (main branch) installs parsers and queries; highlighting and
 -- indentation are switched on per buffer below. Parsers are compiled with the
 -- tree-sitter CLI, so that needs to be installed.
+-- The `comment` parser highlights TODO/FIXME/NOTE/HACK inside comments.
 
 local ts = require 'nvim-treesitter'
-ts.install { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'yaml' }
+ts.install { 'bash', 'c', 'comment', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'yaml' }
 
 local no_indent = { ruby = true }
 local regex_highlight = { ruby = true }

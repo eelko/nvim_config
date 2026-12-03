@@ -11,7 +11,7 @@ vim.keymap.set('c', '<C-k>', '<C-p>', { desc = 'Previous item' })
 
 -- Windows style habits
 vim.keymap.set('n', '<C-a>', 'ggVG', { desc = 'select all' })
-vim.keymap.set('v', 'p', '"_dP', { desc = 'paste without yanking in visual mode' })
+vim.keymap.set('x', 'p', 'P', { desc = 'paste without yanking in visual mode' })
 
 -- Diagnostic keymaps ([d / ]d and <C-w>d for the float are Neovim defaults)
 vim.keymap.set('n', '<leader>xq', vim.diagnostic.setloclist, { desc = 'Open diagnostic Quickfix list' })
@@ -52,17 +52,10 @@ vim.keymap.set('t', '<S-Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 -- Window management
 vim.keymap.set('n', '|', '<C-w>v', { desc = 'Split window vertically' })
 vim.keymap.set('n', '\\', '<C-w>s', { desc = 'Split window horizontally' })
-vim.keymap.set('n', '<leader>|', '<C-w>v', { desc = 'Split window vertically' })
-vim.keymap.set('n', '<leader>\\', '<C-w>s', { desc = 'Split window horizontally' })
 vim.keymap.set('n', '<leader>we', '<C-w>=', { desc = 'Make splits equal size' })
 vim.keymap.set('n', '<leader>wc', '<cmd>close<CR>', { desc = 'Close current window' })
-vim.keymap.set('n', '<leader>c', '<cmd>close<CR>', { desc = 'Close current window' })
 
--- Window navigation (See `:help wincmd` for a list of all window commands)
-vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+-- Window navigation <C-h/j/k/l> (also into tmux panes) is in lua/user/plugins/editor.lua
 
 -- Plugin manager keymaps (<leader>p*) are in lua/user/plugins/init.lua
 
@@ -94,7 +87,6 @@ vim.keymap.set('v', '<A-k>', ":m '<-2<cr>gv=gv", { desc = 'Move Up' })
 vim.keymap.set('n', '<S-h>', '<cmd>bprevious<cr>', { desc = 'Previous Buffer' })
 vim.keymap.set('n', '<S-l>', '<cmd>bnext<cr>', { desc = 'Next Buffer' })
 vim.keymap.set('n', '<leader>bd', '<cmd>:bd<cr>', { desc = 'Delete Buffer' })
-vim.keymap.set('n', '<leader>bb', '<cmd>Telescope buffers<cr>', { desc = 'Telescope Buffers' })
 vim.keymap.set('n', '<leader>ba', '<cmd>%bd<CR><cmd>e#<CR><cmd>bd#<CR>', { desc = 'Close all but current' })
 vim.keymap.set('n', '<leader>bc', '<cmd>bp<bar>sp<bar>bn<bar>bd<CR>', { desc = 'Close buffer (smart)' })
 
@@ -104,20 +96,19 @@ vim.keymap.set('n', '<leader>ul', '<cmd>colorscheme catppuccin-latte<CR>', { des
 vim.keymap.set('n', '<leader>un', '<cmd>colorscheme tokyonight-night<CR>', { desc = 'tokyonight-night' })
 vim.keymap.set('n', '<leader>ugl', '<cmd>colorscheme github_light<CR>', { desc = 'github_light' })
 vim.keymap.set('n', '<leader>ugd', '<cmd>colorscheme github_dark_default<CR>', { desc = 'github_dark' })
-vim.keymap.set('n', '<leader>us', '<cmd>set laststatus=3<bar>hi WinSeparator guifg=#ff0000<CR>', { desc = 'add red window seperators' })
 
 -- Quickfix: [q ]q [Q ]Q are Neovim defaults
 
 -- [[ Custom commands ]]
--- This function finds the root git directory of a current buffer
-local function get_git_root()
-  local dot_git_path = vim.fn.finddir('.git', '.;')
-  return vim.fn.fnamemodify(dot_git_path, ':h')
-end
-
--- Command to change the CWD to the git root of the buffer
+-- Change the CWD to the git root of the current buffer.
+-- vim.fs.root also finds a `.git` file, so it stops at submodule roots.
 vim.api.nvim_create_user_command('CdGitRoot', function()
-  vim.api.nvim_set_current_dir(get_git_root())
+  local root = vim.fs.root(0, '.git')
+  if root then
+    vim.api.nvim_set_current_dir(root)
+  else
+    vim.notify('Not inside a git repository', vim.log.levels.WARN)
+  end
 end, {})
 
 -- Keymap for the CdGitRoot command

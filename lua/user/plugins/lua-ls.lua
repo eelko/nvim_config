@@ -1,6 +1,6 @@
 -- [[ lazydev ]]
 -- Teaches lua_ls about the Neovim Lua API and installed plugins when editing
--- this config. Its completion source is registered in completion.lua.
+-- this config.
 
 require('lazydev').setup {
   library = {

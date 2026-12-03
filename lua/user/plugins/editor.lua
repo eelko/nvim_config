@@ -1,8 +1,5 @@
 -- [[ Editing and navigation ]]
 
--- Icons for oil and render-markdown
-require('mini.icons').setup {}
-
 -- Oil: file manager as a buffer, toggled with <leader>e
 require('oil').setup {}
 vim.keymap.set('n', '<leader>e', function()
@@ -38,8 +35,16 @@ vim.keymap.set({ 'n', 'v', 'x' }, ']]', function()
   neoscroll.ctrl_d { duration = 250 }
 end, { desc = 'Scroll down' })
 
--- Maximize a split (vim-maximizer)
-vim.keymap.set('n', '<leader>wm', '<cmd>MaximizerToggle<CR>', { desc = 'Maximize/minimize a split' })
+-- Maximize a split, and restore the previous layout on the second press
+vim.keymap.set('n', '<leader>wm', function()
+  if vim.t.zoom_restore then
+    vim.cmd(vim.t.zoom_restore)
+    vim.t.zoom_restore = nil
+  else
+    vim.t.zoom_restore = vim.fn.winrestcmd()
+    vim.cmd 'wincmd _ | wincmd |'
+  end
+end, { desc = 'Maximize/restore a split' })
 
 -- Sessions
 require('persistence').setup {}

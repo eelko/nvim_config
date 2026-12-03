@@ -8,7 +8,7 @@ require('conform').setup {
     -- Filetypes not listed here (lua, yaml) fall back to their language server
     c = { 'clang_format' },
     cpp = { 'clang_format' },
-    nix = { 'nixpkgs_fmt' },
+    nix = { 'nixfmt' },
     toml = { 'taplo' },
     python = { 'ruff_format' },
     sh = { 'shfmt' },
@@ -24,9 +24,6 @@ require('conform').setup {
         end
         return { '-style={IndentWidth: 4}' }
       end,
-    },
-    prettier = {
-      append_args = { '--tab-width', '4' },
     },
   },
 }

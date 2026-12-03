@@ -30,8 +30,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
 
     if name == 'telescope-fzf-native.nvim' and vim.fn.executable 'make' == 1 then
       run { 'make' }
-    elseif name == 'LuaSnip' and vim.fn.executable 'make' == 1 then
-      run { 'make', 'install_jsregexp' } -- regex support in snippet transformations
     elseif name == 'nvim-treesitter' and kind == 'update' then
       if not ev.data.active then
         vim.cmd.packadd 'nvim-treesitter'
@@ -43,9 +41,8 @@ vim.api.nvim_create_autocmd('PackChanged', {
 
 vim.pack.add({
   -- Shared libraries
-  gh 'nvim-lua/plenary.nvim', -- Lua utilities (telescope, todo-comments, lazygit)
-  gh 'nvim-tree/nvim-web-devicons', -- file icons (telescope, bufferline, lualine)
-  gh 'nvim-mini/mini.icons', -- file icons (oil, render-markdown)
+  gh 'nvim-lua/plenary.nvim', -- Lua utilities (telescope, lazygit)
+  gh 'nvim-mini/mini.icons', -- file icons for all plugins (also stands in for nvim-web-devicons)
 
   -- Colorschemes
   gh 'folke/tokyonight.nvim',
@@ -59,14 +56,12 @@ vim.pack.add({
   { src = gh 'akinsho/bufferline.nvim', version = vim.version.range '4' }, -- buffer tabs
   gh 'lukas-reineke/indent-blankline.nvim', -- indentation guides
   gh 'dstein64/nvim-scrollview', -- scrollbar
-  gh 'folke/todo-comments.nvim', -- highlight TODO/FIXME comments
   gh 'j-hui/fidget.nvim', -- LSP progress messages
 
   -- Editing and navigation
   gh 'stevearc/oil.nvim', -- file manager as a buffer
   gh 'folke/flash.nvim', -- jump anywhere with a few keystrokes
   gh 'karb94/neoscroll.nvim', -- smooth scrolling
-  gh 'szw/vim-maximizer', -- maximize a split
   gh 'folke/persistence.nvim', -- sessions
   gh 'RRethy/nvim-align', -- align text
   gh 'christoomey/vim-tmux-navigator', -- move between splits and tmux panes
@@ -81,18 +76,10 @@ vim.pack.add({
   { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' },
   { src = gh 'nvim-treesitter/nvim-treesitter-textobjects', version = 'main' },
 
-  -- LSP, completion, formatting, linting
+  -- LSP and formatting (completion and snippets are built in, see completion.lua)
   gh 'neovim/nvim-lspconfig', -- base configs for language servers
   gh 'folke/lazydev.nvim', -- Neovim Lua API for lua_ls
-  gh 'hrsh7th/nvim-cmp', -- completion engine
-  gh 'hrsh7th/cmp-nvim-lsp',
-  gh 'hrsh7th/cmp-buffer',
-  gh 'hrsh7th/cmp-path',
-  gh 'L3MON4D3/LuaSnip', -- snippet engine
-  gh 'saadparwaiz1/cmp_luasnip',
-  gh 'rafamadriz/friendly-snippets', -- snippet collection
   gh 'stevearc/conform.nvim', -- formatting
-  gh 'mfussenegger/nvim-lint', -- linting
 
   -- Git
   gh 'lewis6991/gitsigns.nvim', -- signs, hunks, blame
@@ -113,7 +100,6 @@ require 'user.plugins.completion'
 require 'user.plugins.lua-ls'
 require 'user.plugins.lsp'
 require 'user.plugins.formatter'
-require 'user.plugins.lint'
 require 'user.plugins.git'
 require 'user.plugins.markdown'
 
