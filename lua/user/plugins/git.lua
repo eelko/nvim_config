@@ -11,22 +11,23 @@ require('gitsigns').setup {
       vim.keymap.set(mode, l, r, opts)
     end
 
-    -- Navigation (falls back to ]c / [c in diff mode)
+    -- Navigation (falls back to ]c / [c in diff mode). Each jump opens the
+    -- hunk preview, so deleted lines are visible right away.
     map('n', ']g', function()
       if vim.wo.diff then
         vim.cmd.normal { ']c', bang = true }
       else
-        gitsigns.nav_hunk 'next'
+        gitsigns.nav_hunk('next', { preview = true })
       end
-    end, { desc = 'Jump to next git change' })
+    end, { desc = 'Jump to next git change (with preview)' })
 
     map('n', '[g', function()
       if vim.wo.diff then
         vim.cmd.normal { '[c', bang = true }
       else
-        gitsigns.nav_hunk 'prev'
+        gitsigns.nav_hunk('prev', { preview = true })
       end
-    end, { desc = 'Jump to previous git change' })
+    end, { desc = 'Jump to previous git change (with preview)' })
 
     -- Visual mode
     map('v', '<leader>gs', function()

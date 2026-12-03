@@ -242,7 +242,7 @@ from open buffers) or `<C-x><C-f>` (file paths).
 |---|---|
 | `<leader>gg` / `<leader>gw` / `<leader>gv` | lazygit / project commits / file commits |
 | `<leader>gdi` / `<leader>gdd` / `<leader>gdc` | diffview / diff against `develop` / close diffview |
-| `]g` / `[g` | next / previous hunk |
+| `]g` / `[g` | next / previous hunk (opens the hunk preview) |
 | `<leader>gs` / `<leader>gr` / `<leader>gp` | stage-unstage / reset / preview hunk |
 | `<leader>gS` / `<leader>gR` | stage / reset buffer |
 | `<leader>gb` / `<leader>gB` / `<leader>gtd` | blame line / toggle line blame / show deleted lines inline |
